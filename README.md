@@ -80,8 +80,8 @@ update. Choose **Always Allow**.
 Requires Xcode 15+ or the Swift 5.9+ toolchain (`xcode-select --install`).
 
 ```sh
-git clone https://github.com/<you>/ha-energy-bar.git
-cd ha-energy-bar
+git clone https://github.com/zoonim116/HA-Energy-Bar.git
+cd HA-Energy-Bar
 ./build_app.sh                  # → "dist/HA Energy Bar.app" (universal, ad-hoc signed)
 ./build_app.sh install          # also copies it to /Applications and launches it
 ./build_app.sh package 1.0.0    # → dist/HA-Energy-Bar-1.0.0.dmg / .zip / .sha256
