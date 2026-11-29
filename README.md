@@ -99,7 +99,7 @@ git push origin v1.0.0
 
 The workflow runs the tests, builds the universal app and publishes a GitHub
 Release with the DMG, ZIP and SHA-256 checksums attached. `ci.yml` builds and
-tests every push to `main` and every pull request.
+tests every push to `main` / `master` and every pull request.
 
 ## Usage
 

@@ -145,7 +145,7 @@ final class EnergyStore {
         func kw(_ r: Role) -> Double? { roles[r].flatMap { e[$0]?.kilowatts } }
         let pv1 = kw(.pv1), pv2 = kw(.pv2)
         signs.observe(
-            pv: kw(.pv) ?? ((pv1 == nil && pv2 == nil) ? nil : (pv1 ?? 0) + (pv2 ?? 0)),
+            pv: kw(.pv) ?? sumStrings(pv1, pv2),
             load: kw(.load), grid: kw(.grid), battery: kw(.batteryPower)
         )
         let grid = resolve(settings.gridSign, learned: signs.gridImportPositive(true))

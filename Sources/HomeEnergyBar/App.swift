@@ -214,7 +214,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .pvTotal:
                 // Inverter PV + what the GEN port feeds in (microinverter / generator, not SmartLoad).
                 let extra = s.genSource == .micro || s.genSource == .generator ? max(s.gen ?? 0, 0) : 0
-                let total: Double? = s.pv == nil && extra == 0 ? nil : (s.pv ?? 0) + extra
+                let sun: Double = s.pv ?? 0
+                let total: Double? = s.pv == nil && extra == 0 ? nil : sun + extra
                 out.append(("sun.max.fill", f.value(total)))
             case .load:
                 out.append(("house", f.value(s.house)))

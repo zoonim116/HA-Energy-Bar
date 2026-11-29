@@ -42,7 +42,9 @@ public struct Snapshot: Sendable {
     public var inverterThroughput: Double {
         let b = battery ?? 0, g = grid ?? 0
         let m = genSource == .smartLoad ? 0 : (gen ?? 0)
-        return (pv ?? 0) + max(m, 0) + max(-b, 0) + max(g, 0)
+        let sun: Double = pv ?? 0
+        let input: Double = max(m, 0) + max(-b, 0)
+        return sun + input + max(g, 0)
     }
 }
 
@@ -99,7 +101,7 @@ public func buildSnapshot(
     var s = Snapshot()
     s.pv1 = kw(.pv1)
     s.pv2 = kw(.pv2)
-    s.pv = kw(.pv) ?? ((s.pv1 != nil || s.pv2 != nil) ? (s.pv1 ?? 0) + (s.pv2 ?? 0) : nil)
+    s.pv = kw(.pv) ?? sumStrings(s.pv1, s.pv2)
     s.house = kw(.load)
     s.battery = signed(.batteryPower, batteryChargePositive)
     s.soc = entity(.batterySoc)?.number
@@ -125,6 +127,14 @@ public func buildSnapshot(
         s.sun = SunInfo(isUp: sun.state == "above_horizon", nextRising: rising, nextSetting: setting)
     }
     return s
+}
+
+/// PV1 + PV2 when there is no total sensor; nil when neither exists.
+public func sumStrings(_ a: Double?, _ b: Double?) -> Double? {
+    if a == nil && b == nil { return nil }
+    let x: Double = a ?? 0
+    let y: Double = b ?? 0
+    return x + y
 }
 
 func parseDate(_ value: Any?) -> Date? {
@@ -239,12 +249,20 @@ public struct EnergyMeters: Sendable {
     /// consumption is HA's «home consumption»: solar + import − export + discharge − charge.
     public func totals(_ value: (String) -> Double?) -> DayTotals {
         func sum(_ ids: [String]) -> Double? {
-            ids.reduce(nil as Double?) { acc, id in value(id).map { (acc ?? 0) + $0 } ?? acc }
+            var out: Double?
+            for id in ids {
+                if let v = value(id) { out = (out ?? 0) + v }
+            }
+            return out
         }
         let pvV = sum(pv), imp = sum(imports), exp = sum(exports)
         var loadV = sum(load)
         if load.isEmpty, pvV != nil || imp != nil {
-            loadV = max(0, (pvV ?? 0) + (imp ?? 0) - (exp ?? 0) + (sum(batteryOut) ?? 0) - (sum(batteryIn) ?? 0))
+            // Split up: older Swift compilers time out type-checking it as one expression.
+            let sources: Double = (pvV ?? 0) + (imp ?? 0)
+            let battery: Double = (sum(batteryOut) ?? 0) - (sum(batteryIn) ?? 0)
+            let home: Double = sources - (exp ?? 0) + battery
+            loadV = max(0, home)
         }
         return DayTotals(generation: pvV, consumption: loadV, imported: imp, exported: exp)
     }
