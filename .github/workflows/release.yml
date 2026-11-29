@@ -1,0 +1,48 @@
+name: Release
+
+# Push a tag like v1.0.0 to build the app and publish a GitHub Release with
+# HA-Energy-Bar-<version>.dmg / .zip attached.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history: build number = commit count
+
+      - name: Test
+        run: swift test
+
+      - name: Build and package
+        run: ./build_app.sh package "${GITHUB_REF_NAME#v}"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cat > notes.md <<NOTES
+          ## Install
+
+          1. Download **HA-Energy-Bar-${VERSION}.dmg** and drag **HA Energy Bar** to Applications.
+          2. The app is not notarized by Apple, so macOS blocks the first launch. Open it once with
+             **System Settings → Privacy & Security → Open Anyway**, or run:
+             \`xattr -dr com.apple.quarantine "/Applications/HA Energy Bar.app"\`
+          3. Enter your Home Assistant URL and a long-lived access token in Settings.
+
+          Requires macOS 14 or later. Universal build (Apple Silicon and Intel).
+          NOTES
+          gh release create "$GITHUB_REF_NAME" \
+            --title "HA Energy Bar ${VERSION}" \
+            --notes-file notes.md \
+            --generate-notes \
+            dist/HA-Energy-Bar-${VERSION}.dmg \
+            dist/HA-Energy-Bar-${VERSION}.zip \
+            dist/HA-Energy-Bar-${VERSION}.sha256

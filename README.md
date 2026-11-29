@@ -56,28 +56,50 @@ using the same sensor detection and data rules.
 - Interface in English, Ukrainian and Russian (follows the system language).
 - Cloudflare Access service-token support for instances behind Cloudflare Zero Trust.
 
-## Requirements
+## Install
 
-- macOS 14 Sonoma or later
-- Xcode 15+ or the Swift 5.9+ toolchain (`xcode-select --install`)
-- Home Assistant with a [long-lived access token](https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token)
+1. Download the latest **HA-Energy-Bar-x.y.z.dmg** from
+   [Releases](../../releases/latest), open it and drag **HA Energy Bar** to Applications.
+2. The app is not notarized by Apple (no paid developer account), so macOS blocks
+   the first launch with "Apple could not verify…". Allow it once:
+   - **System Settings → Privacy & Security**, scroll down, **Open Anyway**; or
+   - in Terminal: `xattr -dr com.apple.quarantine "/Applications/HA Energy Bar.app"`
+3. Launch it. **Settings** opens on first run: enter your Home Assistant URL
+   (e.g. `http://homeassistant.local:8123`) and a
+   [long-lived access token](https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token)
+   (HA → Profile → Security → Long-lived access tokens), then press **Save & Connect**.
 
-## Build and install
+Requires **macOS 14 Sonoma or later**. Universal build (Apple Silicon and Intel).
+
+The token (and the optional Cloudflare secret) are stored in the login Keychain.
+Because the app is ad-hoc signed, macOS may ask for Keychain access once after each
+update. Choose **Always Allow**.
+
+## Build from source
+
+Requires Xcode 15+ or the Swift 5.9+ toolchain (`xcode-select --install`).
 
 ```sh
 git clone https://github.com/<you>/ha-energy-bar.git
 cd ha-energy-bar
-./build_app.sh            # → "dist/HA Energy Bar.app" (release, ad-hoc signed)
-./build_app.sh install    # also copies it to /Applications and launches it
+./build_app.sh                  # → "dist/HA Energy Bar.app" (universal, ad-hoc signed)
+./build_app.sh install          # also copies it to /Applications and launches it
+./build_app.sh package 1.0.0    # → dist/HA-Energy-Bar-1.0.0.dmg / .zip / .sha256
 ```
 
-The first launch opens **Settings**. Enter your Home Assistant URL
-(e.g. `http://homeassistant.local:8123`) and a long-lived token
-(HA → Profile → Security → Long-lived access tokens), then press **Save & Connect**.
+## Releasing
 
-The token (and the optional Cloudflare secret) are stored in the login Keychain.
-The app is ad-hoc signed, so after each rebuild macOS may ask once for Keychain
-access. Choose **Always Allow**.
+Releases are built by GitHub Actions (`.github/workflows/release.yml`). Tag a
+version and push the tag:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The workflow runs the tests, builds the universal app and publishes a GitHub
+Release with the DMG, ZIP and SHA-256 checksums attached. `ci.yml` builds and
+tests every push to `main` and every pull request.
 
 ## Usage
 
