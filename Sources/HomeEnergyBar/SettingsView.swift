@@ -92,15 +92,22 @@ struct SettingsView: View {
         }
     }
 
+    /// Coloured dot + state: green online, orange connecting, red token rejected, grey offline.
+    @ViewBuilder
     private var statusText: some View {
-        let s: String = switch store.status {
-        case .online: "● \(L.online)"
-        case .connecting: "○ \(L.connecting)…"
-        case .unauthorized: "× \(L.unauthorized)"
-        case .offline: "○ \(L.offline)\(store.lastError.map { " — \($0)" } ?? "")"
-        case .notConfigured: ""
+        let (color, label): (Color, String) = switch store.status {
+        case .online: (.green, L.online)
+        case .connecting: (.orange, "\(L.connecting)…")
+        case .unauthorized: (.red, L.unauthorized)
+        case .offline: (.gray, "\(L.offline)\(store.lastError.map { " — \($0)" } ?? "")")
+        case .notConfigured: (.clear, "")
         }
-        return Text(s).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+        if store.status != .notConfigured {
+            HStack(spacing: 6) {
+                Circle().fill(color).frame(width: 8, height: 8)
+                Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
+        }
     }
 
     private func apply() {

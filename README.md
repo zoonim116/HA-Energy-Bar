@@ -32,8 +32,6 @@ using the same sensor detection and data rules.
   </tr>
 </table>
 
-<sub>Screenshots are generated from demo data: `swift run HomeEnergyBar --render-preview docs`.</sub>
-
 ## Features
 
 - **Menu bar**: pick any of solar, solar + microinverter, home load,
@@ -60,7 +58,7 @@ using the same sensor detection and data rules.
 
 1. Download the latest **HA-Energy-Bar-x.y.z.dmg** from
    [Releases](../../releases/latest), open it and drag **HA Energy Bar** to Applications.
-2. The app is not notarized by Apple (no paid developer account), so macOS blocks
+2. The app is not notarized by Apple, so macOS blocks
    the first launch with "Apple could not verify…". Allow it once:
    - **System Settings → Privacy & Security**, scroll down, **Open Anyway**; or
    - in Terminal: `xattr -dr com.apple.quarantine "/Applications/HA Energy Bar.app"`
@@ -110,16 +108,6 @@ tests every push to `main` / `master` and every pull request.
 | Settings → Menu bar | Values shown in the bar, icons, kW/W, colour, launch at login |
 | Settings → Signs | Force grid / battery sign conventions (default: learned) |
 | Settings → Sensors | Override any detected entity (empty = auto) |
-
-### Troubleshooting
-
-```sh
-# Connect with the saved settings and print the detected sensors and current values
-"/Applications/HA Energy Bar.app/Contents/MacOS/HomeEnergyBar" --diagnose
-
-# Regenerate the README screenshots from demo data (run from the repo root)
-swift run HomeEnergyBar --render-preview docs
-```
 
 ## Project layout
 
